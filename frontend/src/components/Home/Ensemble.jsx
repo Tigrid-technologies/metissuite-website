@@ -279,12 +279,31 @@ const MetisProcureWidget = memo(() => (
       </span>
     </div>
 
-    <div className="relative pt-5 pb-1 px-1">
+    <div className="relative pt-6 pb-1 px-1">
+      {/* Gliding Truck across full 0% -> 100% track */}
+      <div className="relative h-5 mb-0.5">
+        <motion.div
+          initial={{ left: "2%", x: "-50%" }}
+          animate={{ left: ["2%", "98%", "98%"], x: "-50%" }}
+          transition={{
+            duration: 4.2,
+            times: [0, 0.82, 1],
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute bottom-0 text-[#10b981]"
+        >
+          <Truck size={15} />
+        </motion.div>
+      </div>
+
       <div className="relative h-[2px] bg-white/15 rounded-full overflow-hidden">
         <motion.div
-          animate={{ width: ["20%", "66%", "66%"] }}
+          initial={{ width: "0%" }}
+          animate={{ width: ["0%", "100%", "100%"] }}
           transition={{
-            duration: 3.5,
+            duration: 4.2,
+            times: [0, 0.82, 1],
             repeat: Infinity,
             ease: "easeInOut",
           }}
@@ -293,21 +312,30 @@ const MetisProcureWidget = memo(() => (
       </div>
       <div className="flex items-center justify-between -mt-[6px]">
         <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
-        <div className="relative flex flex-col items-center">
-          <motion.div
-            animate={{ x: [-12, 4, -12] }}
-            transition={{
-              duration: 2.8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="absolute -top-6 text-[#10b981]"
-          >
-            <Truck size={15} />
-          </motion.div>
-          <span className="w-3 h-3 rounded-full bg-[#10b981] ring-4 ring-[#10b981]/20 shadow-[0_0_10px_#10b981]" />
-        </div>
-        <span className="w-2.5 h-2.5 rounded-full bg-[#0e122e] border border-white/30" />
+        <motion.span
+          animate={{
+            backgroundColor: ["#0e122e", "#10b981", "#10b981"],
+            borderColor: ["rgba(255,255,255,0.3)", "#10b981", "#10b981"],
+          }}
+          transition={{
+            duration: 4.2,
+            times: [0, 0.41, 1],
+            repeat: Infinity,
+          }}
+          className="w-2.5 h-2.5 rounded-full border"
+        />
+        <motion.span
+          animate={{
+            backgroundColor: ["#0e122e", "#0e122e", "#10b981", "#10b981"],
+            borderColor: ["rgba(255,255,255,0.3)", "rgba(255,255,255,0.3)", "#10b981", "#10b981"],
+          }}
+          transition={{
+            duration: 4.2,
+            times: [0, 0.78, 0.84, 1],
+            repeat: Infinity,
+          }}
+          className="w-2.5 h-2.5 rounded-full border"
+        />
       </div>
     </div>
 
