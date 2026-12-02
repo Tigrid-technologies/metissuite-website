@@ -20,14 +20,19 @@ const Home = () => {
           <span>AI operations for biotech & life science</span>
         </div>
         <h1 className="text-[40px] md:text-[64px]  tracking-tight leading-tight mt-5 max-w-[70%] mx-auto">
-          One intelligent <span className="text-teal font-medium">suite</span>.
-          <span className="border-b-5">Every part of your business</span>,{" "}
-          <span className="text-teal font-medium">playing in time.</span>
+          One intelligent{" "}
+          <span className="text-transparent font-extrabold moving-gradient bg-clip-text ">
+            suite
+          </span>
+          .<span className="border-b-5">Every part of your business</span>,{" "}
+          <span className="text-transparent font-extrabold moving-gradient bg-clip-text ">
+            playing in time.
+          </span>
         </h1>
         <p className="w-[90%] md:w-[78%] mx-auto mt-5 text-mist/85 text-[18px] md:text-[20px] leading-relaxed">
-          MetisSuiteAI brings your CRM, marketing, invoicing, purchasing,
-          content and lead generation into one place—with specialized AI
-          agents conducting routine life-science operations under your control.
+          MetisSuiteAI is one AI team that runs your sales, marketing, invoicing
+          and purchasing for you, built for biotech and life-science companies,
+          with you in control.
         </p>
 
         {/* Hero Dashboard UI Card */}
