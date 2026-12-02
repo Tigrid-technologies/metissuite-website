@@ -1,155 +1,221 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  ShieldCheck,
-  Database,
-  GitFork,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  Sparkles,
-  UserCheck,
-  Check,
-  RefreshCw,
-  ExternalLink,
-} from "lucide-react";
-import {
   controlSectionData,
   controlPillars,
 } from "../../utils/builtForControlItems";
 
-// Card 01 Interactive Widget: Approval Checkpoint
-const ApprovalWidget = ({ mockData, accent }) => {
-  const [approved, setApproved] = useState(false);
+// Card 01 Interactive Widget: Approval before action
+const ApprovalWidget = ({ mockData }) => {
+  const [decision, setDecision] = useState("pending"); // "pending" | "approved" | "held"
 
   return (
-    <div className="mt-5 p-4 rounded-2xl bg-[#0d112d]/90 border border-white/10 relative overflow-hidden shadow-inner">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <span className="text-[13px] font-mono tracking-wider uppercase text-mist/65">
+    <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-[#0d112d]/90 border border-white/10 relative overflow-hidden shadow-inner">
+      {/* Top Row: Action Type + Status Pill */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span className="text-[12.5px] font-medium text-mist/70 leading-snug">
           {mockData.actionType}
         </span>
-        <motion.div
-          animate={{ scale: approved ? [1, 1.08, 1] : 1 }}
-          transition={{ duration: 0.3 }}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-semibold transition-colors duration-300 ${
-            approved
-              ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-400"
-              : "bg-amber-500/15 border border-amber-500/30 text-amber-400"
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold border whitespace-nowrap ${
+            decision === "approved"
+              ? "bg-teal/15 border-teal/40 text-teal"
+              : decision === "held"
+              ? "bg-rose-500/15 border-rose-500/40 text-rose-300"
+              : "bg-gold/10 border-gold/35 text-gold"
           }`}
         >
-          {approved ? (
-            <>
-              <CheckCircle2 size={13} strokeWidth={2.5} />
-              <span>{mockData.statusApproved}</span>
-            </>
-          ) : (
-            <>
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              <span>{mockData.statusPending}</span>
-            </>
-          )}
-        </motion.div>
+          {decision === "approved"
+            ? "Approved"
+            : decision === "held"
+            ? "On hold"
+            : mockData.statusPending}
+        </span>
       </div>
 
-      <div className="space-y-1 mb-4">
-        <p className="text-[16px] font-semibold text-ivory">
+      {/* Recipient + Amount */}
+      <div className="space-y-2 mb-4">
+        <p className="text-[14.5px] font-semibold text-ivory leading-snug">
           {mockData.recipient}
         </p>
-        <p className="text-[14.5px] font-mono text-mist/75">
-          Value:{" "}
-          <span className="text-amber-400 font-bold">{mockData.amount}</span>
-        </p>
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-[24px] font-extrabold text-ivory tracking-tight">
+            $24,500
+          </span>
+          <span className="text-[12.5px] font-medium text-mist/60">USD</span>
+        </div>
       </div>
 
-      <div className="flex items-center justify-between pt-3 border-t border-white/[0.08]">
-        <span className="text-[13.5px] text-mist/60 truncate max-w-[170px]">
-          {approved ? `Approved by Dr. Vance` : `Requires sign-off`}
-        </span>
-
+      {/* Approve Action + Hold Buttons */}
+      <div className="grid grid-cols-2 gap-2.5">
         <motion.button
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.96 }}
-          onClick={() => setApproved(!approved)}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all duration-300 shadow-md ${
-            approved
-              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30"
-              : "bg-gradient-to-r from-amber-500 to-orange-500 text-midnight font-bold shadow-[0_0_15px_rgba(245,158,11,0.35)]"
+          type="button"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={() =>
+            setDecision(decision === "approved" ? "pending" : "approved")
+          }
+          className={`py-2.5 px-3 rounded-xl text-[13.5px] font-bold transition-all cursor-pointer ${
+            decision === "approved"
+              ? "bg-teal text-midnight shadow-[0_0_18px_rgba(46,196,182,0.45)]"
+              : "bg-teal text-midnight hover:bg-[#3de2d3] shadow-[0_0_16px_rgba(46,196,182,0.3)]"
           }`}
         >
-          {approved ? (
-            <>
-              <RefreshCw size={12} />
-              <span>Reset</span>
-            </>
-          ) : (
-            <>
-              <Check size={13} strokeWidth={2.5} />
-              <span>Approve Action</span>
-            </>
-          )}
+          {decision === "approved" ? "✓ Approved" : "Approve action"}
+        </motion.button>
+
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => setDecision(decision === "held" ? "pending" : "held")}
+          className={`py-2.5 px-3 rounded-xl text-[13.5px] font-semibold border transition-all cursor-pointer ${
+            decision === "held"
+              ? "bg-rose-500/15 border-rose-500/40 text-rose-300"
+              : "bg-white/[0.03] border-white/15 text-ivory/90 hover:bg-white/[0.08]"
+          }`}
+        >
+          {decision === "held" ? "Held" : "Hold"}
         </motion.button>
       </div>
+
+      {/* Bottom Caption */}
+      <span className="mt-3 block text-[12.5px] text-mist/60">
+        {decision === "approved"
+          ? `Signed off by ${mockData.approver}`
+          : decision === "held"
+          ? "Paused for team review"
+          : "Requires sign-off"}
+      </span>
     </div>
   );
 };
 
-// Card 02 Interactive Widget: Connected Context Stream
-const ContextWidget = ({ modules, accent }) => {
+// Card 02 Interactive Widget: One source of context (Animated 3-Node Graph)
+const ContextWidget = ({ modules }) => {
   const [activeMod, setActiveMod] = useState(0);
 
+  const nodeColors = ["#e8b04b", "#818cf8", "#c084fc"];
+
   return (
-    <div className="mt-5 p-4 rounded-2xl bg-[#0d112d]/90 border border-white/10 relative overflow-hidden shadow-inner">
-      <div className="flex items-center gap-1.5 mb-3 bg-black/25 p-1 rounded-xl border border-white/5">
-        {modules.map((m, idx) => (
-          <button
-            key={m.name}
-            onClick={() => setActiveMod(idx)}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-[13px] font-medium transition-all duration-200 text-center truncate ${
-              activeMod === idx
-                ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm"
-                : "text-mist/60 hover:text-mist hover:bg-white/5 border border-transparent"
-            }`}
-          >
-            {m.name}
-          </button>
-        ))}
+    <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-[#0d112d]/90 border border-white/10 relative overflow-hidden shadow-inner">
+      {/* Module Pills */}
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        {modules.map((m, idx) => {
+          const isActive = activeMod === idx;
+          return (
+            <button
+              key={m.name}
+              type="button"
+              onClick={() => setActiveMod(idx)}
+              className={`py-1.5 px-3 rounded-xl text-[12.5px] font-medium border transition-all cursor-pointer ${
+                isActive
+                  ? "bg-teal/15 text-teal border-teal/50 shadow-[0_0_12px_rgba(46,196,182,0.18)]"
+                  : "bg-white/[0.03] text-mist/75 border-white/10 hover:text-ivory hover:border-white/20"
+              }`}
+            >
+              {m.name}
+            </button>
+          );
+        })}
       </div>
 
+      {/* Curved Dashed 3-Node Graph SVG */}
+      <div className="relative h-20 w-full flex items-center justify-center my-2">
+        <svg className="w-full h-full overflow-visible" viewBox="0 0 260 70">
+          {/* Curved Dashed Path */}
+          <path
+            d="M 35 35 Q 85 10, 130 35 T 225 35"
+            fill="none"
+            stroke="rgba(255,255,255,0.18)"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+
+          {/* Traveling Context Pulse Dot */}
+          <motion.circle
+            r="3"
+            fill="#2ec4b6"
+            animate={{
+              cx: [35, 85, 130, 178, 225],
+              cy: [35, 22, 35, 48, 35],
+              opacity: [0, 1, 1, 1, 0],
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
+
+          {/* 3 Interactive Nodes */}
+          {[35, 130, 225].map((cx, idx) => {
+            const isSelected = activeMod === idx;
+            const color = nodeColors[idx];
+            return (
+              <g
+                key={idx}
+                onClick={() => setActiveMod(idx)}
+                className="cursor-pointer"
+              >
+                {isSelected && (
+                  <motion.circle
+                    cx={cx}
+                    cy={35}
+                    r={16}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth="1.5"
+                    animate={{ scale: [0.9, 1.35, 0.9], opacity: [0.6, 0.1, 0.6] }}
+                    transition={{ duration: 2.2, repeat: Infinity }}
+                  />
+                )}
+                <circle
+                  cx={cx}
+                  cy={35}
+                  r={isSelected ? 10 : 7}
+                  fill="#0d112d"
+                  stroke={color}
+                  strokeWidth={isSelected ? 2.5 : 1.8}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Stream Output */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeMod}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
+          exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.2 }}
-          className="space-y-2 py-1"
+          className="pt-3 border-t border-white/[0.08] space-y-1.5"
         >
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-cyan-400 font-mono text-[13px] font-semibold">
-              ● {modules[activeMod].tag} Stream
+          <div className="flex items-center justify-between text-[12.5px]">
+            <span className="inline-flex items-center gap-1.5 text-teal font-semibold">
+              <span className="w-2 h-2 rounded-full bg-teal animate-pulse" />
+              {modules[activeMod].tag} stream
             </span>
-            <span className="text-[12.5px] text-mist/60">Synced just now</span>
+            <span className="text-mist/55">Synced just now</span>
           </div>
-          <p className="text-[15px] text-ivory/90 font-medium leading-relaxed">
+          <p className="text-[13.5px] font-medium text-ivory/90">
             {modules[activeMod].detail}
           </p>
         </motion.div>
       </AnimatePresence>
-
-      <div className="mt-3 pt-2.5 border-t border-white/[0.08] flex items-center justify-between text-[13px] text-mist/65">
-        <span>Connected graph</span>
-        <span className="text-cyan-400 font-mono font-medium">3/3 Sync Active</span>
-      </div>
     </div>
   );
 };
 
-// Card 03 Interactive Widget: Accountable Next Steps
-const HandoffWidget = ({ steps, accent }) => {
+// Card 03 Interactive Widget: Clear next steps
+const HandoffWidget = ({ steps }) => {
   const [currentStep, setCurrentStep] = useState(1);
 
   return (
-    <div className="mt-5 p-4 rounded-2xl bg-[#0d112d]/90 border border-white/10 relative overflow-hidden shadow-inner space-y-3">
+    <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-[#0d112d]/90 border border-white/10 relative overflow-hidden shadow-inner space-y-2.5">
       {steps.map((step, idx) => {
         const isDone = idx < currentStep;
         const isCurrent = idx === currentStep;
@@ -158,50 +224,43 @@ const HandoffWidget = ({ steps, accent }) => {
           <div
             key={step.label}
             onClick={() => setCurrentStep(idx)}
-            className={`p-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
+            className={`p-3 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 ${
               isCurrent
-                ? "bg-purple-500/15 border-purple-500/40 shadow-sm"
+                ? "bg-gold/[0.06] border-gold/45 shadow-[0_0_16px_rgba(232,176,75,0.12)]"
                 : isDone
-                ? "bg-white/[0.02] border-white/5 opacity-80"
-                : "bg-transparent border-transparent opacity-50"
+                ? "bg-white/[0.03] border-white/10"
+                : "bg-white/[0.01] border-white/[0.06] opacity-75 hover:opacity-100"
             }`}
           >
-            <div className="flex items-center justify-between mb-1.5">
-              <span
-                className={`text-[14.5px] font-semibold ${
-                  isCurrent
-                    ? "text-purple-300"
-                    : isDone
-                    ? "text-ivory"
-                    : "text-mist/60"
-                }`}
-              >
+            <div className="min-w-0">
+              <div className="text-[14px] font-semibold text-ivory truncate">
                 {step.label}
-              </span>
-              <span
-                className={`text-[12.5px] font-mono px-2 py-0.5 rounded-full ${
-                  isCurrent
-                    ? "bg-purple-500/25 text-purple-300 border border-purple-500/40"
-                    : isDone
-                    ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25"
-                    : "bg-white/5 text-mist/40"
-                }`}
-              >
-                {isDone ? "Done" : isCurrent ? "Active" : "Queued"}
-              </span>
+              </div>
+              <div className="text-[12.5px] text-mist/65 mt-0.5">
+                Owner: <span className="text-ivory/85">{step.owner}</span>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between text-[13px] text-mist/65">
-              <span>Owner: <strong className="text-ivory/85 font-medium">{step.owner}</strong></span>
-              <span className="font-mono text-[12.5px]">{isDone ? "100%" : isCurrent ? "In review" : "Waiting"}</span>
-            </div>
+            <span
+              className={`text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${
+                isDone
+                  ? "bg-teal/15 text-teal border-teal/35"
+                  : isCurrent
+                  ? "bg-gold/15 text-gold border-gold/40"
+                  : "bg-white/5 text-mist/60 border-white/10"
+              }`}
+            >
+              {isDone ? "Done" : isCurrent ? "In review" : "Waiting"}
+            </span>
           </div>
         );
       })}
 
-      <div className="pt-1 flex items-center justify-between text-[13px] text-mist/65">
-        <span>Click stage to switch owner</span>
-        <span className="text-purple-400 font-mono">Stage 2 of 3</span>
+      <div className="pt-2 flex items-center justify-between text-[12.5px] text-mist/60">
+        <span>Click a stage to hand it over</span>
+        <span className="text-ivory/85 font-semibold">
+          Stage {currentStep + 1} of {steps.length}
+        </span>
       </div>
     </div>
   );
@@ -213,9 +272,8 @@ const BuiltForControl = () => {
 
   return (
     <section className="relative py-20 md:py-28 wrapper select-none">
-      {/* --- Section Header (Split Layout from Reference) --- */}
+      {/* --- Section Header --- */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-end mb-14 md:mb-16 text-left">
-        {/* Left Column: Pill & Multi-Color Headline */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -223,7 +281,6 @@ const BuiltForControl = () => {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-7 space-y-4"
         >
-          {/* Badge */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold text-teal bg-teal/10 border border-teal/20 backdrop-blur-lg">
             <span className="w-5 h-5 rounded-full border border-teal text-[12px] flex items-center justify-center font-mono font-bold">
               {badgeNumber}
@@ -233,7 +290,6 @@ const BuiltForControl = () => {
             </span>
           </div>
 
-          {/* Headline */}
           <h2 className="text-4xl md:text-[52px] font-semibold tracking-tight text-ivory leading-[1.1]">
             {headingLine1}
             <br />
@@ -243,7 +299,6 @@ const BuiltForControl = () => {
           </h2>
         </motion.div>
 
-        {/* Right Column: Bullet Highlights */}
         <motion.ul
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -257,103 +312,55 @@ const BuiltForControl = () => {
           </li>
           <li className="flex items-start gap-2.5">
             <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0" />
-            <span>Tailored for life-science teams requiring strict oversight on external communications and spend.</span>
+            <span>
+              Tailored for life-science teams requiring strict oversight on
+              external communications and spend.
+            </span>
           </li>
         </motion.ul>
       </div>
 
       {/* --- 3 Distinct Interactive Pillars Grid --- */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-        {controlPillars.map((pillar, idx) => {
-          const Icon = pillar.icon;
-          const { accent } = pillar;
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
+        {controlPillars.map((pillar, idx) => (
+          <motion.div
+            key={pillar.id}
+            initial={{ opacity: 0, y: 35, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{
+              duration: 0.6,
+              delay: 0.12 * idx,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            whileHover={{ y: -4 }}
+            className="group relative rounded-[28px] border border-white/10 bg-gradient-to-b from-[#161a3f]/90 via-[#111435]/95 to-[#0b0e27]/98 backdrop-blur-2xl p-6 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.6)] flex flex-col justify-between overflow-hidden text-left transition-colors duration-300 hover:border-white/20"
+          >
+            <div>
+              <h3 className="text-[21px] font-bold text-ivory tracking-tight">
+                {pillar.title}
+              </h3>
+              <p className="mt-2 text-[15px] text-mist/75 leading-relaxed min-h-[46px]">
+                {pillar.description}
+              </p>
+            </div>
 
-          return (
-            <motion.div
-              key={pillar.id}
-              initial={{ opacity: 0, y: 35, scale: 0.98 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.6,
-                delay: 0.15 * idx,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              whileHover={{ y: -5 }}
-              className="group relative rounded-[28px] border border-white/10 bg-gradient-to-b from-[#161a3f]/90 via-[#111435]/95 to-[#0b0e27]/98 backdrop-blur-2xl p-6 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.6)] flex flex-col justify-between overflow-hidden text-left transition-colors duration-300 hover:border-white/20"
-            >
-              {/* Pillar Ambient Color Glow in that card's accent color */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full blur-3xl opacity-20 group-hover:opacity-40 transition-opacity duration-500"
-                style={{ background: accent.primary }}
-              />
-
-              {/* Top Row: Number & Icon */}
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  {/* Step Number in Pillar Color */}
-                  <span
-                    className="text-sm font-mono font-bold tracking-wider px-2.5 py-1 rounded-lg border"
-                    style={{
-                      color: accent.light,
-                      borderColor: accent.border,
-                      backgroundColor: accent.bgGlow,
-                    }}
-                  >
-                    {pillar.number}
-                  </span>
-
-                  {/* Icon Squircle */}
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center border shadow-sm transition-transform duration-300 group-hover:scale-105"
-                    style={{
-                      color: accent.light,
-                      borderColor: accent.border,
-                      backgroundColor: accent.bgGlow,
-                    }}
-                  >
-                    <Icon size={19} strokeWidth={2} />
-                  </div>
-                </div>
-
-                {/* Pillar Title */}
-                <h3 className="text-xl font-semibold text-ivory tracking-tight group-hover:text-white transition-colors">
-                  {pillar.title}
-                </h3>
-
-                {/* Pillar Subtitle */}
-                <p className="mt-2.5 text-[16px] text-mist/80 leading-relaxed min-h-[48px]">
-                  {pillar.description}
-                </p>
-
-                {/* Interactive Micro-Widget */}
-                {pillar.interactiveType === "approval" && (
-                  <ApprovalWidget
-                    mockData={pillar.mockData}
-                    accent={accent}
-                  />
-                )}
-                {pillar.interactiveType === "context" && (
-                  <ContextWidget
-                    modules={pillar.modules}
-                    accent={accent}
-                  />
-                )}
-                {pillar.interactiveType === "handoff" && (
-                  <HandoffWidget
-                    steps={pillar.steps}
-                    accent={accent}
-                  />
-                )}
-              </div>
-            </motion.div>
-          );
-        })}
+            <div>
+              {pillar.interactiveType === "approval" && (
+                <ApprovalWidget mockData={pillar.mockData} />
+              )}
+              {pillar.interactiveType === "context" && (
+                <ContextWidget modules={pillar.modules} />
+              )}
+              {pillar.interactiveType === "handoff" && (
+                <HandoffWidget steps={pillar.steps} />
+              )}
+            </div>
+          </motion.div>
+        ))}
       </div>
     </section>
   );
 };
 
 export default BuiltForControl;
-
