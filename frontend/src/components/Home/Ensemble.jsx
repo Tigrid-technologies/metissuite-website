@@ -1,309 +1,409 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, memo } from "react";
 import { motion } from "motion/react";
-import {
-  Sparkles,
-  PhoneCall,
-  Mail,
-  Search,
-  Share2,
-  Receipt,
-  ShoppingCart,
-  CalendarCheck,
-  CheckCircle2,
-  ArrowUpRight,
-  Activity,
-  Layers,
-} from "lucide-react";
+import { Sparkles, ShieldCheck, Truck } from "lucide-react";
+
+const WAVE_BARS = [
+  0.28, 0.48, 0.72, 0.42, 0.92, 0.65, 1.0, 0.82, 0.95, 0.72, 1.0, 0.62, 0.85,
+  0.48, 0.68, 0.38, 0.28,
+];
+
+const RESEARCH_SOURCES = [
+  "Google Scholar",
+  "PubMed",
+  "ClinicalTrials.gov",
+  "NIH Grants",
+];
+
+const SOCIAL_DRAFT =
+  '"Key breakthroughs in recombinant assays: what researchers should expect in Q3..."';
+
+const HUB_NODES = [
+  { id: "voice", label: "Voice", color: "#2ec4b6", angle: -90 },
+  { id: "outreach", label: "Outreach", color: "#818cf8", angle: -30 },
+  { id: "research", label: "Research", color: "#e8b04b", angle: 30 },
+  { id: "social", label: "Social", color: "#f43f5e", angle: 90 },
+  { id: "books", label: "Books", color: "#c084fc", angle: 150 },
+  { id: "procure", label: "Procure", color: "#10b981", angle: 210 },
+];
+
+const MetisVoiceWidget = memo(() => (
+  <div className="rounded-2xl bg-[#0e122e]/90 border border-white/[0.08] p-4 space-y-3">
+    <div className="flex items-center justify-between text-[13.5px]">
+      <div className="flex items-center gap-2">
+        <span className="w-2 h-2 rounded-full bg-teal animate-pulse" />
+        <span className="font-semibold text-ivory">24/7 voice line</span>
+      </div>
+      <span className="text-teal text-[12.5px] font-medium">Synchronized</span>
+    </div>
+
+    <div className="flex items-center justify-center gap-1.5 h-9 py-1">
+      {WAVE_BARS.map((val, i) => (
+        <motion.span
+          key={i}
+          animate={{ scaleY: [0.3, 1, 0.35] }}
+          transition={{
+            duration: 0.95,
+            repeat: Infinity,
+            repeatType: "mirror",
+            delay: i * 0.06,
+            ease: "easeInOut",
+          }}
+          className="block w-1.5 bg-teal/90 rounded-full origin-center"
+          style={{ height: `${Math.round(val * 26)}px` }}
+        />
+      ))}
+    </div>
+
+    <p className="text-[13px] text-mist/75">
+      Caller: <span className="text-ivory/90">"Hi, I missed your call"</span>
+    </p>
+
+    <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
+      <div>
+        <span className="text-[14px] font-semibold text-ivory block">
+          Dr. Aris Thorne
+        </span>
+        <span className="text-[12.5px] text-mist/65">BioTech Therapeutics</span>
+      </div>
+      <span className="text-[12.5px] text-teal font-semibold bg-teal/10 px-2.5 py-1 rounded-full border border-teal/25 shrink-0">
+        98% match
+      </span>
+    </div>
+  </div>
+));
+
+const MetisOutreachWidget = memo(() => (
+  <div className="rounded-2xl bg-[#0e122e]/90 border border-white/[0.08] p-4 space-y-4">
+    <div className="flex items-center justify-between text-[13.5px]">
+      <span className="text-mist/85 font-medium">Reactivation flow 03</span>
+      <span className="text-teal text-[12.5px] font-medium">Synchronized</span>
+    </div>
+
+    <div className="flex items-center justify-between px-1 py-1">
+      {[
+        { code: "E", label: "Email" },
+        { code: "S", label: "SMS" },
+        { code: "L", label: "LinkedIn" },
+      ].map((ch, i) => (
+        <React.Fragment key={ch.code}>
+          <div className="flex flex-col items-center gap-1.5">
+            <motion.div
+              animate={{
+                borderColor: [
+                  "rgba(129,140,248,0.3)",
+                  "rgba(129,140,248,0.9)",
+                  "rgba(129,140,248,0.3)",
+                ],
+              }}
+              transition={{
+                duration: 2.4,
+                repeat: Infinity,
+                delay: i * 0.8,
+              }}
+              className="w-8 h-8 rounded-lg bg-[#818cf8]/15 border border-[#818cf8]/35 flex items-center justify-center text-[13px] font-bold text-[#818cf8]"
+            >
+              {ch.code}
+            </motion.div>
+            <span className="text-[12px] text-mist/70">{ch.label}</span>
+          </div>
+          {i < 2 && (
+            <div className="flex-1 mx-2 relative h-5 flex items-center -mt-4">
+              <div className="h-[1.5px] bg-white/15 w-full rounded-full" />
+              <motion.div
+                animate={{ left: ["0%", "88%"], opacity: [0, 1, 1, 0] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 0.9,
+                }}
+                className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#818cf8] shadow-[0_0_10px_#818cf8]"
+              />
+            </div>
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+
+    <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[13.5px]">
+      <span className="text-mist/70">Open rate</span>
+      <span className="text-[#818cf8] font-semibold bg-[#818cf8]/10 px-2.5 py-0.5 rounded-full border border-[#818cf8]/25 text-[12.5px]">
+        78% open
+      </span>
+    </div>
+  </div>
+));
+
+const MetisResearchWidget = memo(() => {
+  const [activeSourceIdx, setActiveSourceIdx] = useState(2);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSourceIdx((prev) => (prev + 1) % RESEARCH_SOURCES.length);
+    }, 1800);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="rounded-2xl bg-[#0e122e]/90 border border-white/[0.08] p-4 space-y-3.5">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[13.5px] text-ivory/90 font-medium leading-snug">
+          Target: oncology & biomarkers
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-gold bg-gold/10 px-2.5 py-0.5 rounded-full border border-gold/25 shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-gold animate-ping" />
+          Scanning
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {RESEARCH_SOURCES.map((src, sIdx) => {
+          const isScanning = sIdx === activeSourceIdx;
+          return (
+            <span
+              key={src}
+              className={`text-[12px] px-2.5 py-1 rounded-lg border font-medium transition-all duration-300 ${
+                isScanning
+                  ? "bg-gold/20 text-gold border-gold/50 shadow-[0_0_12px_rgba(232,176,75,0.2)]"
+                  : "bg-white/[0.03] text-mist/75 border-white/10"
+              }`}
+            >
+              {src}
+            </span>
+          );
+        })}
+      </div>
+
+      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[13.5px]">
+        <span className="text-mist/70">Verified lab directors</span>
+        <span className="text-[18px] font-bold text-ivory tabular-nums">
+          18
+        </span>
+      </div>
+    </div>
+  );
+});
+
+const MetisSocialWidget = memo(() => {
+  const [typedLen, setTypedLen] = useState(42);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTypedLen((prev) => (prev >= SOCIAL_DRAFT.length ? 24 : prev + 1));
+    }, 65);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="rounded-2xl bg-[#0e122e]/90 border border-white/[0.08] p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[13.5px] text-mist/85 font-medium leading-snug">
+          Voice: scientific & direct
+        </span>
+        <span className="text-[12px] font-semibold text-[#f43f5e] bg-[#f43f5e]/10 px-2.5 py-0.5 rounded-full border border-[#f43f5e]/25 shrink-0">
+          AI synthesized
+        </span>
+      </div>
+
+      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] text-[13.5px] text-ivory/90 leading-relaxed min-h-[72px]">
+        <span>{SOCIAL_DRAFT.slice(0, typedLen)}</span>
+        <motion.span
+          animate={{ opacity: [1, 0, 1] }}
+          transition={{ duration: 0.8, repeat: Infinity }}
+          className="inline-block w-[2px] h-3.5 bg-[#f43f5e] ml-0.5 align-middle"
+        />
+      </div>
+
+      <div className="pt-1 flex items-center justify-between text-[13px]">
+        <span className="text-mist/65">Auto-drafted</span>
+        <span className="text-[#f43f5e] font-medium animate-pulse">
+          Writing...
+        </span>
+      </div>
+    </div>
+  );
+});
+
+const MetisBooksWidget = memo(() => (
+  <div className="rounded-2xl bg-[#0e122e]/90 border border-white/[0.08] p-4 space-y-2.5">
+    <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+      <span className="text-[13.5px] font-semibold text-ivory">INV-2048</span>
+      <span className="text-[12px] font-semibold text-[#c084fc] bg-[#c084fc]/10 px-2.5 py-0.5 rounded-full border border-[#c084fc]/25">
+        Auto-prepared
+      </span>
+    </div>
+
+    <div className="space-y-1.5 text-[13px] text-mist/80">
+      <div className="flex items-center justify-between">
+        <span>Recombinant assay kit ×2</span>
+        <span className="tabular-nums text-ivory/90">$2,900.00</span>
+      </div>
+      <div className="flex items-center justify-between">
+        <span>Custom glycan panel</span>
+        <span className="tabular-nums text-ivory/90">$1,150.00</span>
+      </div>
+      <div className="flex items-center justify-between">
+        <span>Cold-chain shipping</span>
+        <span className="tabular-nums text-ivory/90">$200.00</span>
+      </div>
+    </div>
+
+    <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[14.5px] font-bold text-ivory">
+      <span>Total</span>
+      <span className="tabular-nums">$4,250.00</span>
+    </div>
+
+    <div className="flex items-center justify-between text-[12.5px] pt-0.5">
+      <span className="text-mist/65">Due in 5 days</span>
+      <span className="inline-flex items-center gap-1.5 text-gold font-medium">
+        <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+        Approval pending
+      </span>
+    </div>
+  </div>
+));
+
+const MetisProcureWidget = memo(() => (
+  <div className="rounded-2xl bg-[#0e122e]/90 border border-white/[0.08] p-4 space-y-3.5">
+    <div className="flex items-start justify-between gap-2">
+      <div>
+        <span className="text-[12.5px] text-mist/70 block">
+          PO-8914 · Lab supplies
+        </span>
+        <span className="text-[14.5px] font-semibold text-ivory leading-snug block mt-0.5">
+          Thermoscientific reagents
+        </span>
+      </div>
+      <span className="text-[12px] font-semibold text-[#10b981] bg-[#10b981]/10 px-2.5 py-0.5 rounded-full border border-[#10b981]/25 shrink-0">
+        Dispatched
+      </span>
+    </div>
+
+    <div className="relative pt-5 pb-1 px-1">
+      <div className="relative h-[2px] bg-white/15 rounded-full overflow-hidden">
+        <motion.div
+          animate={{ width: ["20%", "66%", "66%"] }}
+          transition={{
+            duration: 3.5,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="h-full bg-[#10b981] rounded-full shadow-[0_0_8px_#10b981]"
+        />
+      </div>
+      <div className="flex items-center justify-between -mt-[6px]">
+        <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
+        <div className="relative flex flex-col items-center">
+          <motion.div
+            animate={{ x: [-12, 4, -12] }}
+            transition={{
+              duration: 2.8,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="absolute -top-6 text-[#10b981]"
+          >
+            <Truck size={15} />
+          </motion.div>
+          <span className="w-3 h-3 rounded-full bg-[#10b981] ring-4 ring-[#10b981]/20 shadow-[0_0_10px_#10b981]" />
+        </div>
+        <span className="w-2.5 h-2.5 rounded-full bg-[#0e122e] border border-white/30" />
+      </div>
+    </div>
+
+    <div className="flex items-center justify-between text-[13px] pt-1">
+      <span className="text-mist/75">2/3 milestones cleared</span>
+      <span className="text-[#10b981] font-medium">Arriving Thursday</span>
+    </div>
+  </div>
+));
+
+const AGENTS = [
+  {
+    id: "voice",
+    name: "Metis Voice",
+    category: "Calls & booking",
+    description:
+      "Answers, qualifies, books appointments, and follows up on missed calls around the clock.",
+    accent: "#2ec4b6",
+    accentBg: "bg-teal/15",
+    accentBorder: "border-teal/30",
+    accentText: "text-teal",
+    glowColor: "rgba(46, 196, 182, 0.2)",
+    Widget: MetisVoiceWidget,
+  },
+  {
+    id: "outreach",
+    name: "Metis Outreach",
+    category: "Email & SMS",
+    description:
+      "Runs precise nurture, reactivation, and outbound sequences while keeping the human thread intact.",
+    accent: "#818cf8",
+    accentBg: "bg-[#818cf8]/15",
+    accentBorder: "border-[#818cf8]/30",
+    accentText: "text-[#818cf8]",
+    glowColor: "rgba(129, 140, 248, 0.2)",
+    Widget: MetisOutreachWidget,
+  },
+  {
+    id: "research",
+    name: "Metis Research",
+    category: "Qualified leads",
+    description:
+      "Builds focused prospect lists across email, LinkedIn, and Google Scholar for life-science markets.",
+    accent: "#e8b04b",
+    accentBg: "bg-gold/15",
+    accentBorder: "border-gold/30",
+    accentText: "text-gold",
+    glowColor: "rgba(232, 176, 75, 0.2)",
+    Widget: MetisResearchWidget,
+  },
+  {
+    id: "social",
+    name: "Metis Social",
+    category: "Content engine",
+    description:
+      "Plans, writes, and publishes useful content in your voice, then helps keep conversations moving.",
+    accent: "#f43f5e",
+    accentBg: "bg-[#f43f5e]/15",
+    accentBorder: "border-[#f43f5e]/30",
+    accentText: "text-[#f43f5e]",
+    glowColor: "rgba(244, 63, 94, 0.2)",
+    Widget: MetisSocialWidget,
+  },
+  {
+    id: "books",
+    name: "Metis Books",
+    category: "Invoicing & ops",
+    description:
+      "Prepares invoices, tracks approvals, and keeps the financial follow-up visible and on time.",
+    accent: "#c084fc",
+    accentBg: "bg-[#c084fc]/15",
+    accentBorder: "border-[#c084fc]/30",
+    accentText: "text-[#c084fc]",
+    glowColor: "rgba(192, 132, 252, 0.2)",
+    Widget: MetisBooksWidget,
+  },
+  {
+    id: "procure",
+    name: "Metis Procure",
+    category: "Purchasing",
+    description:
+      "Coordinates requests and purchasing workflows, tracking approval steps and delivery milestones.",
+    accent: "#10b981",
+    accentBg: "bg-[#10b981]/15",
+    accentBorder: "border-[#10b981]/30",
+    accentText: "text-[#10b981]",
+    glowColor: "rgba(16, 185, 129, 0.2)",
+    Widget: MetisProcureWidget,
+  },
+];
 
 const Ensemble = () => {
-  const [hoveredIndex, setHoveredIndex] = useState(null);
-
-  const agents = [
-    {
-      id: "voice",
-      number: "01",
-      name: "Metis Voice",
-      category: "Calls & Booking",
-      description:
-        "Answers, qualifies, books appointments, and follows up on missed calls around the clock.",
-      accent: "#2ec4b6",
-      accentBg: "bg-teal/15",
-      accentBorder: "border-teal/30",
-      accentText: "text-teal",
-      glowColor: "rgba(46, 196, 182, 0.2)",
-      icon: PhoneCall,
-      widget: (
-        <div className="space-y-3">
-          {/* Live Soundwave & Caller Header */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-[#121636]/90 border border-teal/20">
-            <div className="flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-teal"></span>
-              </span>
-              <span className="text-xs font-semibold text-ivory">24/7 Voice Line</span>
-            </div>
-            
-            {/* Animated Equalizer Soundwave */}
-            <div className="flex items-center gap-1 h-5">
-              {[0.4, 0.8, 0.5, 1.0, 0.6, 0.9, 0.3].map((val, i) => (
-                <motion.span
-                  key={i}
-                  animate={{ scaleY: [0.3, 1, 0.4] }}
-                  transition={{
-                    duration: 0.8,
-                    repeat: Infinity,
-                    repeatType: "mirror",
-                    delay: i * 0.12,
-                    ease: "easeInOut",
-                  }}
-                  className="w-1 bg-teal rounded-full origin-bottom"
-                  style={{ height: `${val * 18}px` }}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Caller Details Card */}
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-ivory">Dr. Aris Thorne</span>
-              <span className="text-[13.5px] text-teal font-medium bg-teal/10 px-2 py-0.5 rounded-full border border-teal/20">
-                98% Match
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-[13.5px] text-mist/75">
-              <span>BioTech Therapeutics</span>
-              <span className="flex items-center gap-1 text-teal">
-                <CalendarCheck size={12} /> Booked 2:30 PM
-              </span>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "outreach",
-      number: "02",
-      name: "Metis Outreach",
-      category: "Email & SMS",
-      description:
-        "Runs precise nurture, reactivation, and outbound sequences while keeping the human thread intact.",
-      accent: "#818cf8",
-      accentBg: "bg-[#818cf8]/15",
-      accentBorder: "border-[#818cf8]/30",
-      accentText: "text-[#818cf8]",
-      glowColor: "rgba(129, 140, 248, 0.2)",
-      icon: Mail,
-      widget: (
-        <div className="space-y-3">
-          {/* Multi-channel sequence pipeline */}
-          <div className="p-3 rounded-xl bg-[#121636]/90 border border-[#818cf8]/20 flex items-center justify-between">
-            {["Email", "SMS", "LinkedIn"].map((channel, i) => (
-              <React.Fragment key={channel}>
-                <div className="flex flex-col items-center gap-1">
-                  <div className="w-8 h-8 rounded-lg bg-[#818cf8]/15 border border-[#818cf8]/30 flex items-center justify-center text-xs font-bold text-[#818cf8]">
-                    {channel[0]}
-                  </div>
-                  <span className="text-[12.5px] text-mist/75">{channel}</span>
-                </div>
-                {i < 2 && (
-                  <div className="flex-1 mx-2 relative h-5 flex items-center">
-                    {/* Base track line */}
-                    <div className="h-[2px] bg-white/10 w-full rounded-full overflow-hidden relative">
-                      {/* Flowing gradient light along the track */}
-                      <motion.div
-                        animate={{ x: ["-100%", "100%"] }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          ease: "linear",
-                          delay: i * 1,
-                        }}
-                        className="w-full h-full bg-gradient-to-r from-transparent via-[#818cf8]/60 to-transparent"
-                      />
-                    </div>
-
-                    {/* Smooth traveling glowing signal packet */}
-                    <motion.div
-                      animate={{
-                        left: ["0%", "88%"],
-                        opacity: [0, 1, 1, 0],
-                        scale: [0.6, 1.1, 1.1, 0.6],
-                      }}
-                      transition={{
-                        duration: 1.8,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: i * 0.9,
-                      }}
-                      className="absolute w-2.5 h-2.5 -translate-y-1/2 top-1/2 rounded-full bg-[#818cf8] shadow-[0_0_10px_#818cf8,0_0_4px_#ffffff]"
-                    />
-                  </div>
-                )}
-              </React.Fragment>
-            ))}
-          </div>
-
-          {/* Sequence status banner */}
-          <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between text-xs">
-            <span className="text-mist/80">Reactivation Flow 03</span>
-            <span className="text-[#818cf8] font-semibold text-[13.5px] bg-[#818cf8]/10 px-2 py-0.5 rounded-md">
-              78% Open Rate
-            </span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "research",
-      number: "03",
-      name: "Metis Research",
-      category: "Qualified Leads",
-      description:
-        "Builds focused prospect lists across email, LinkedIn, and Google Scholar for life-science markets.",
-      accent: "#e8b04b",
-      accentBg: "bg-gold/15",
-      accentBorder: "border-gold/30",
-      accentText: "text-gold",
-      glowColor: "rgba(232, 176, 75, 0.2)",
-      icon: Search,
-      widget: (
-        <div className="space-y-3">
-          {/* Query Bar */}
-          <div className="p-2.5 rounded-xl bg-[#121636]/90 border border-gold/20 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2 text-mist/80 truncate">
-              <Search size={13} className="text-gold shrink-0" />
-              <span className="truncate">Target: Oncology & Biomarkers</span>
-            </div>
-            <span className="text-[12.5px] font-semibold text-gold bg-gold/10 px-2 py-0.5 rounded-full shrink-0">
-              Scanning
-            </span>
-          </div>
-
-          {/* Academic source tags */}
-          <div className="flex flex-wrap gap-1.5">
-            {["Google Scholar", "PubMed", "ClinicalTrials.gov", "NIH Grants"].map((source, i) => (
-              <span
-                key={source}
-                className="text-[13px] px-2 py-1 rounded-lg bg-gold/10 text-gold/90 border border-gold/20 font-medium"
-              >
-                {source}
-              </span>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "social",
-      number: "04",
-      name: "Metis Social",
-      category: "Content Engine",
-      description:
-        "Plans, writes, and publishes useful content in your voice, then helps keep conversations moving.",
-      accent: "#f43f5e",
-      accentBg: "bg-[#f43f5e]/15",
-      accentBorder: "border-[#f43f5e]/30",
-      accentText: "text-[#f43f5e]",
-      glowColor: "rgba(244, 63, 94, 0.2)",
-      icon: Share2,
-      widget: (
-        <div className="space-y-3">
-          {/* Tone & Draft header */}
-          <div className="p-2.5 rounded-xl bg-[#121636]/90 border border-[#f43f5e]/20 flex items-center justify-between text-xs">
-            <span className="text-mist/80">Voice: Scientific & Direct</span>
-            <span className="text-[13px] font-semibold text-[#f43f5e] bg-[#f43f5e]/10 px-2 py-0.5 rounded-md">
-              AI Synthesized
-            </span>
-          </div>
-
-          {/* Post preview pill */}
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1.5 text-left">
-            <p className="text-[14px] text-ivory font-medium line-clamp-2 leading-relaxed">
-              "Key breakthroughs in recombinant assays: What researchers should expect in Q3..."
-            </p>
-            <div className="flex items-center justify-between text-[13px] text-mist/65 pt-1">
-              <span>Auto-drafted</span>
-              <span className="text-[#f43f5e] font-medium">Ready for Review</span>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "books",
-      number: "05",
-      name: "Metis Books",
-      category: "Invoicing & Ops",
-      description:
-        "Prepares invoices, tracks approvals, and keeps the financial follow-up visible and on time.",
-      accent: "#c084fc",
-      accentBg: "bg-[#c084fc]/15",
-      accentBorder: "border-[#c084fc]/30",
-      accentText: "text-[#c084fc]",
-      glowColor: "rgba(192, 132, 252, 0.2)",
-      icon: Receipt,
-      widget: (
-        <div className="space-y-3">
-          {/* Invoice summary card */}
-          <div className="p-3 rounded-xl bg-[#121636]/90 border border-[#c084fc]/20 flex items-center justify-between">
-            <div>
-              <span className="text-[13.5px] text-mist/75 block">INV-2048</span>
-              <span className="text-sm font-bold text-ivory">$4,250.00</span>
-            </div>
-            <span className="text-[13.5px] font-semibold text-[#c084fc] bg-[#c084fc]/10 px-2 py-1 rounded-lg border border-[#c084fc]/20 flex items-center gap-1">
-              <CheckCircle2 size={13} /> Auto-Prepared
-            </span>
-          </div>
-
-          {/* Follow-up schedule status */}
-          <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between text-xs">
-            <span className="text-mist/80">Due in 5 days</span>
-            <span className="text-[#c084fc] text-[13.5px] font-medium">Approval Pending</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "procure",
-      number: "06",
-      name: "Metis Procure",
-      category: "Purchasing",
-      description:
-        "Coordinates requests and purchasing workflows, tracking approval steps and delivery milestones.",
-      accent: "#10b981",
-      accentBg: "bg-[#10b981]/15",
-      accentBorder: "border-[#10b981]/30",
-      accentText: "text-[#10b981]",
-      glowColor: "rgba(16, 185, 129, 0.2)",
-      icon: ShoppingCart,
-      widget: (
-        <div className="space-y-3">
-          {/* PO Tracker Card */}
-          <div className="p-3 rounded-xl bg-[#121636]/90 border border-[#10b981]/20 flex items-center justify-between">
-            <div>
-              <span className="text-[13.5px] text-mist/75 block">PO-8914 • Lab Supplies</span>
-              <span className="text-xs font-semibold text-ivory">Thermoscientific Reagents</span>
-            </div>
-            <span className="text-[13.5px] font-semibold text-[#10b981] bg-[#10b981]/10 px-2 py-1 rounded-lg border border-[#10b981]/20">
-              Dispatched
-            </span>
-          </div>
-
-          {/* Delivery Milestone */}
-          <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between text-xs">
-            <span className="text-mist/80">3/3 Milestones cleared</span>
-            <span className="text-[#10b981] text-[13.5px] font-medium">Arriving Thursday</span>
-          </div>
-        </div>
-      ),
-    },
-  ];
+  const [activeAgentId, setActiveAgentId] = useState(null);
 
   return (
     <section id="ensemble" className="relative py-24 md:py-32 wrapper select-none">
-      
       {/* --- Section Header --- */}
       <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
         <motion.div
@@ -328,29 +428,25 @@ const Ensemble = () => {
           <span className="text-teal font-light">One Team.</span>
         </motion.h2>
 
-        <motion.ul
+        <motion.p
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-5 text-mist/85 text-[17px] md:text-[18px] max-w-2xl mx-auto leading-relaxed space-y-2 text-left"
+          className="mt-5 text-mist/90 text-[17.5px] md:text-[19px] max-w-2xl mx-auto leading-relaxed"
         >
-          <li className="flex items-start gap-2.5">
-            <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0" />
-            <span>Each Metis agent owns a dedicated life-science business routine.</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0" />
-            <span>Shared context keeps every next step moving under your human-in-the-loop control.</span>
-          </li>
-        </motion.ul>
+          Each Metis agent owns a dedicated life-science business routine.{" "}
+          <span className="bg-gold/15 text-ivory px-1.5 py-0.5 rounded-md border-b border-gold/40">
+            Shared context keeps every next step moving under your human-in-the-loop control.
+          </span>
+        </motion.p>
       </div>
 
-      {/* --- Interactive Bento Grid --- */}
+      {/* --- Interactive 6-Agent Bento Grid --- */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {agents.map((agent, index) => {
-          const isHovered = hoveredIndex === index;
-          const Icon = agent.icon;
+        {AGENTS.map((agent, index) => {
+          const isHovered = activeAgentId === agent.id;
+          const Widget = agent.Widget;
 
           return (
             <motion.div
@@ -358,11 +454,18 @@ const Ensemble = () => {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
-              whileHover={{ y: -6, scale: 1.015 }}
-              className="relative group rounded-[26px] p-6 md:p-7 flex flex-col justify-between overflow-hidden border border-white/10 bg-gradient-to-b from-[#161a3f]/85 via-[#111435]/90 to-[#0b0e27]/95 backdrop-blur-2xl transition-all duration-300 shadow-[0_20px_45px_-10px_rgba(0,0,0,0.5)]"
+              transition={{
+                duration: 0.5,
+                delay: index * 0.08,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              onMouseEnter={() => setActiveAgentId(agent.id)}
+              onMouseLeave={() => setActiveAgentId(null)}
+              onFocus={() => setActiveAgentId(agent.id)}
+              onBlur={() => setActiveAgentId(null)}
+              tabIndex={0}
+              whileHover={{ y: -5 }}
+              className="relative group rounded-[26px] p-6 md:p-7 flex flex-col justify-between overflow-hidden border border-white/10 bg-gradient-to-b from-[#161a3f]/85 via-[#111435]/90 to-[#0b0e27]/95 backdrop-blur-2xl transition-all duration-300 shadow-[0_20px_45px_-10px_rgba(0,0,0,0.5)] outline-none"
               style={{
                 boxShadow: isHovered
                   ? `0 20px 40px -10px ${agent.glowColor}, 0 0 25px ${agent.glowColor}`
@@ -370,7 +473,7 @@ const Ensemble = () => {
                 borderColor: isHovered ? agent.accent : undefined,
               }}
             >
-              {/* Outer Glow Halo in agent's brand color */}
+              {/* Outer Glow Halo */}
               <div
                 className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full blur-3xl transition-opacity duration-300"
                 style={{
@@ -379,104 +482,161 @@ const Ensemble = () => {
                 }}
               />
 
-              {/* Hover Ambient Light Sweep */}
-              <motion.div
-                animate={isHovered ? { x: ["-100%", "200%"] } : { x: "-100%" }}
-                transition={{ duration: 0.85, ease: "easeInOut" }}
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.04] to-transparent skew-x-[-20deg]"
-              />
-
-              {/* Card Top: Number, Category, and Icon */}
+              {/* Top: Category Pill, Title & Description */}
               <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xs font-mono font-bold text-mist/60">
-                      {agent.number}.
-                    </span>
-                    <span
-                      className={`text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${agent.accentBg} ${agent.accentBorder} ${agent.accentText} border`}
-                    >
-                      {agent.category}
-                    </span>
-                  </div>
+                <span
+                  className={`inline-block text-[12.5px] font-semibold px-3 py-0.5 rounded-full ${agent.accentBg} ${agent.accentBorder} ${agent.accentText} border mb-3`}
+                >
+                  {agent.category}
+                </span>
 
-                  <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300"
-                    style={{
-                      background: isHovered ? agent.accent : "rgba(255,255,255,0.05)",
-                      color: isHovered ? "#121736" : agent.accent,
-                    }}
-                  >
-                    <Icon size={18} strokeWidth={2} />
-                  </div>
-                </div>
-
-                {/* Agent Title & Description */}
-                <h3 className="text-xl font-bold text-ivory group-hover:text-white transition-colors flex items-center gap-1.5">
-                  <span>{agent.name}</span>
-                  <ArrowUpRight
-                    size={16}
-                    className="opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all text-mist"
-                  />
+                <h3 className="text-xl font-bold text-ivory group-hover:text-white transition-colors">
+                  {agent.name}
                 </h3>
 
-                <p className="mt-2 text-sm md:text-[16px] text-mist/80 leading-relaxed min-h-[54px]">
+                <p className="mt-2 text-sm md:text-[15.5px] text-mist/80 leading-relaxed min-h-[54px]">
                   {agent.description}
                 </p>
               </div>
 
-              {/* Card Bottom: Animated Live Micro-Simulation Widget */}
-              <div className="relative z-10 mt-6 pt-5 border-t border-white/[0.06]">
-                <div className="text-[12.5px] font-bold uppercase tracking-wider text-mist/55 mb-2.5 flex items-center justify-between">
-                  <span>Live Agent Routine</span>
-                  <span className="flex items-center gap-1 text-teal">
-                    <Activity size={10} className="animate-pulse" />
-                    <span>Synchronized</span>
-                  </span>
-                </div>
-                {agent.widget}
+              {/* Bottom: Isolated Live Micro-Simulation Widget */}
+              <div className="relative z-10 mt-5">
+                <Widget />
               </div>
-
             </motion.div>
           );
         })}
       </div>
 
-      {/* --- Unified Shared Context Bar (The Ensemble Advantage) --- */}
+      {/* --- Unified Shared Context Hub Card --- */}
       <motion.div
         initial={{ opacity: 0, y: 25 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.7, delay: 0.3 }}
-        className="mt-14 p-6 md:p-8 rounded-[24px] border border-white/10 bg-gradient-to-r from-[#171b42]/85 via-[#13173a]/90 to-[#171b42]/85 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left"
+        transition={{ duration: 0.7, delay: 0.25 }}
+        className="mt-10 p-6 sm:p-10 rounded-[28px] border border-white/10 bg-gradient-to-r from-[#15193f]/90 via-[#111538]/95 to-[#15193f]/90 backdrop-blur-xl grid grid-cols-1 lg:grid-cols-12 items-center gap-8 text-left"
       >
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-teal/15 border border-teal/30 text-teal flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(46,196,182,0.25)]">
-            <Layers size={22} strokeWidth={1.8} />
-          </div>
-          <div>
-            <h4 className="text-[19px] font-bold text-ivory">
-              Shared Context Across Every Routine
-            </h4>
-            <p className="text-[16px] text-mist/80 mt-0.5 max-w-xl">
-              When Metis Research identifies a lead, Metis Outreach triggers the
-              sequence, Metis Voice handles inbound calls, and Metis Books drafts
-              the invoice—all without siloed data.
-            </p>
+        {/* Left: Interactive Circular Context Hub */}
+        <div className="lg:col-span-5 flex items-center justify-center">
+          <div className="relative w-[260px] h-[260px] flex items-center justify-center">
+            <svg
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              viewBox="0 0 260 260"
+            >
+              {HUB_NODES.map((node, nIdx) => {
+                const rad = (node.angle * Math.PI) / 180;
+                const x2 = 130 + Math.cos(rad) * 95;
+                const y2 = 130 + Math.sin(rad) * 95;
+                const isNodeActive = activeAgentId === node.id;
+
+                return (
+                  <g key={node.id}>
+                    <line
+                      x1="130"
+                      y1="130"
+                      x2={x2}
+                      y2={y2}
+                      stroke={
+                        isNodeActive ? node.color : "rgba(255,255,255,0.16)"
+                      }
+                      strokeWidth={isNodeActive ? "2" : "1"}
+                      strokeDasharray="4 4"
+                    />
+                    <motion.circle
+                      r={isNodeActive ? "3.5" : "2.5"}
+                      fill={node.color}
+                      animate={{
+                        cx: [130, x2],
+                        cy: [130, y2],
+                        opacity: [0, 1, 0],
+                      }}
+                      transition={{
+                        duration: 2.2,
+                        repeat: Infinity,
+                        delay: nIdx * 0.35,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+
+            <motion.div
+              animate={{
+                boxShadow: [
+                  "0 0 20px rgba(46,196,182,0.25)",
+                  "0 0 38px rgba(46,196,182,0.5)",
+                  "0 0 20px rgba(46,196,182,0.25)",
+                ],
+              }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              className="relative z-10 w-16 h-16 rounded-full bg-teal/20 border-2 border-teal/60 flex items-center justify-center"
+            >
+              <span className="text-[13.5px] font-bold text-ivory">
+                Context
+              </span>
+            </motion.div>
+
+            {HUB_NODES.map((node) => {
+              const rad = (node.angle * Math.PI) / 180;
+              const x = Math.cos(rad) * 95;
+              const y = Math.sin(rad) * 95;
+              const isNodeActive = activeAgentId === node.id;
+
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onMouseEnter={() => setActiveAgentId(node.id)}
+                  onMouseLeave={() => setActiveAgentId(null)}
+                  className="absolute z-10 w-12 h-12 rounded-full flex items-center justify-center text-[11.5px] font-semibold transition-all duration-300 cursor-pointer"
+                  style={{
+                    transform: `translate(${x}px, ${y}px) scale(${
+                      isNodeActive ? 1.15 : 1
+                    })`,
+                    backgroundColor: isNodeActive
+                      ? `${node.color}28`
+                      : "#121638",
+                    border: `1.5px solid ${
+                      isNodeActive ? node.color : `${node.color}65`
+                    }`,
+                    color: isNodeActive ? "#fff" : node.color,
+                    boxShadow: isNodeActive
+                      ? `0 0 20px ${node.color}55`
+                      : "none",
+                  }}
+                >
+                  {node.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal/10 border border-teal/30 text-teal text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-teal shadow-[0_0_8px_#2ec4b6]" />
-            Human-in-the-Loop Control
-          </span>
+        {/* Right: Narrative Copy */}
+        <div className="lg:col-span-7 space-y-4">
+          <h4 className="text-2xl md:text-[26px] font-bold text-ivory tracking-tight">
+            Shared context across every routine
+          </h4>
+          <p className="text-[16px] md:text-[17px] text-mist/85 leading-relaxed max-w-xl">
+            When Metis Research identifies a lead, Metis Outreach triggers the
+            sequence, Metis Voice handles inbound calls, and Metis Books drafts
+            the invoice—all without siloed data.
+          </p>
+
+          <div className="pt-1 flex items-center gap-2 text-gold text-[15px] font-semibold">
+            <ShieldCheck size={18} />
+            <span>Human-in-the-loop control</span>
+          </div>
+
+          <p className="text-[13.5px] text-mist/60">
+            Hover or focus an agent above to see where it sits in the loop.
+          </p>
         </div>
       </motion.div>
-
     </section>
   );
 };
 
 export default Ensemble;
-

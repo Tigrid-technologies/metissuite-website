@@ -42,7 +42,7 @@
 
 @layer utilities {
   .wrapper {
-    @apply w-[93%] max-w-[1440px] mx-auto;
+    @apply w-[87%] max-w-[1440px] mx-auto;
   }
   .moving-gradient {
     background-image: linear-gradient(
