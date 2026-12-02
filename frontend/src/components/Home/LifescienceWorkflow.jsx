@@ -105,8 +105,8 @@ const LifescienceWorkflow = () => {
               </span>
             </div>
 
-            {/* Vertical Stepper Timeline */}
-            <div className="p-6 space-y-3 relative">
+            {/* Vertical Stepper Timeline (Fixed min-height prevents layout shift) */}
+            <div className="p-6 min-h-[450px] flex flex-col justify-start relative">
               {workflowSteps.map((step, idx) => {
                 const isActive = activeStep === idx;
                 const isPast = idx < activeStep;
@@ -116,12 +116,12 @@ const LifescienceWorkflow = () => {
                   <div
                     key={step.number}
                     onClick={() => setActiveStep(idx)}
-                    className="relative flex items-start gap-4 cursor-pointer group"
+                    className="relative flex items-stretch gap-4 cursor-pointer group"
                   >
-                    {/* Left Column: Numbered Badge + Connecting Vertical Line */}
+                    {/* Left Column: Numbered Badge + Auto-Stretching Vertical Line */}
                     <div className="relative flex flex-col items-center shrink-0">
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono text-[13px] font-bold transition-all duration-300 z-10 ${
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono text-[13px] font-bold transition-all duration-300 z-10 shrink-0 ${
                           isActive
                             ? "bg-teal text-midnight shadow-[0_0_22px_rgba(46,196,182,0.65)] scale-105"
                             : isPast
@@ -133,11 +133,7 @@ const LifescienceWorkflow = () => {
                       </div>
 
                       {!isLast && (
-                        <div
-                          className={`w-[2px] absolute top-9 left-1/2 -translate-x-1/2 bg-white/10 overflow-hidden ${
-                            isActive ? "-bottom-28" : "-bottom-5"
-                          }`}
-                        >
+                        <div className="w-[2px] flex-1 my-1 bg-white/10 overflow-hidden rounded-full">
                           <div
                             className={`w-full h-full transition-colors duration-500 ${
                               isPast || isActive
@@ -150,7 +146,7 @@ const LifescienceWorkflow = () => {
                     </div>
 
                     {/* Right Column: Step Title, Agent & Expandable Detail */}
-                    <div className="flex-1 min-w-0 pt-0.5">
+                    <div className={`flex-1 min-w-0 pt-0.5 ${isLast ? "pb-1" : "pb-4"}`}>
                       <h4
                         className={`text-[16.5px] font-semibold transition-colors ${
                           isActive
@@ -170,10 +166,10 @@ const LifescienceWorkflow = () => {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.28, ease: "easeOut" }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
                             className="overflow-hidden"
                           >
-                            <div className="mt-3 p-3.5 rounded-xl bg-[#161c42]/90 border border-white/10 text-[14px] text-mist/90 leading-relaxed shadow-inner">
+                            <div className="mt-3 p-3.5 rounded-xl bg-[#161c42]/90 border border-white/10 text-[14px] text-mist/90 leading-relaxed shadow-inner min-h-[82px] flex items-center">
                               {step.details}
                             </div>
                           </motion.div>
