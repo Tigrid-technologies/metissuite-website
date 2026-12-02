@@ -3,6 +3,7 @@ import { useLocation, useOutlet } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import Header from "../components/shared/Header";
 import Pattern from "../components/shared/Pattern";
+import ParticleNetwork from "../components/shared/ParticleNetwork";
 import ClipWipeCurtain from "../components/shared/ClipWipeCurtain";
 
 const MainLayout = () => {
@@ -17,8 +18,9 @@ const MainLayout = () => {
 
   return (
     <div className="relative flex flex-col min-h-screen bg-midnight">
-      {/* Top ambient grid pattern background across all pages */}
+      {/* Top ambient grid pattern & global interactive particle network */}
       <Pattern />
+      <ParticleNetwork />
 
       <motion.div
         id="scroll-indicator"
@@ -41,7 +43,7 @@ const MainLayout = () => {
       </header>
 
       {/* Main Content with Curtain ClipWipe (zero flicker transition) */}
-      <main className="flex-1 pt-21">
+      <main className="relative z-10 flex-1 pt-21">
         <AnimatePresence mode="wait" initial={false}>
           <ClipWipeCurtain key={location.pathname}>
             {outlet}

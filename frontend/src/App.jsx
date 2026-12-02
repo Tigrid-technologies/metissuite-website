@@ -9,6 +9,7 @@ import { AnimatePresence } from "motion/react";
 import Header from "./components/shared/Header";
 import Footer from "./components/shared/Footer";
 import Pattern from "./components/shared/Pattern";
+import ParticleNetwork from "./components/shared/ParticleNetwork";
 import {
   TopScrollIndicator,
   FloatingScrollToTop,
@@ -54,14 +55,15 @@ const App = () => {
         {/* Floating circular scroll-to-top button */}
         <FloatingScrollToTop />
 
-        {/* Background ambient grid pattern */}
+        {/* Background ambient grid pattern & global interactive particle network */}
         <Pattern />
+        <ParticleNetwork />
 
         {/* Global Fixed Header */}
         <Header />
 
         {/* Main Content Area (No Outlet Used) */}
-        <main className="flex-1 pt-21">
+        <main className="relative z-10 flex-1 pt-21">
           <AnimatedPages />
         </main>
 
