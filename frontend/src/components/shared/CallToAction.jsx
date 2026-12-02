@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect, memo } from "react";
 import {
   motion,
   useMotionValue,
@@ -11,6 +11,81 @@ import { Link } from "react-router-dom";
 import { ctaContent, ctaVideoSources } from "../../utils/ctaItems";
 
 const MotionLink = motion.create(Link);
+
+const ORBIT_AGENTS = [
+  { name: "Voice", color: "#2ec4b6", offset: 0 },
+  { name: "Outreach", color: "#818cf8", offset: (Math.PI * 2) / 6 },
+  { name: "Research", color: "#e8b04b", offset: (Math.PI * 4) / 6 },
+  { name: "Social", color: "#f43f5e", offset: (Math.PI * 6) / 6 },
+  { name: "Books", color: "#c084fc", offset: (Math.PI * 8) / 6 },
+  { name: "Procure", color: "#10b981", offset: (Math.PI * 10) / 6 },
+];
+
+const OrbitingAgents = memo(() => {
+  const [angle, setAngle] = useState(0);
+
+  useEffect(() => {
+    let raf;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      setAngle((prev) => (prev + dt * 0.55) % (Math.PI * 2));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const rx = 195;
+  const ry = 82;
+  const tilt = -0.22; // ~ -12.6 deg elliptical tilt
+  const cosT = Math.cos(tilt);
+  const sinT = Math.sin(tilt);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      {ORBIT_AGENTS.map((agent) => {
+        const a = angle + agent.offset;
+        const ex = Math.cos(a) * rx;
+        const ey = Math.sin(a) * ry;
+
+        // Apply elliptical tilt
+        const x = ex * cosT - ey * sinT;
+        const y = ex * sinT + ey * cosT;
+
+        // Depth cue: front (sin(a) > 0) vs back (sin(a) < 0)
+        const depth = Math.sin(a); // -1 to +1
+        const isFront = depth >= 0;
+        const scale = 0.85 + (depth + 1) * 0.12;
+        const opacity = 0.55 + (depth + 1) * 0.225;
+
+        return (
+          <div
+            key={agent.name}
+            className="absolute flex items-center gap-1.5"
+            style={{
+              transform: `translate(${x}px, ${y}px) scale(${scale})`,
+              zIndex: isFront ? 20 : 5,
+              opacity,
+            }}
+          >
+            <span
+              className="w-3 h-3 rounded-full shrink-0"
+              style={{
+                backgroundColor: agent.color,
+                boxShadow: `0 0 12px ${agent.color}`,
+              }}
+            />
+            <span className="text-[12.5px] font-semibold text-ivory/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+              {agent.name}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+});
 
 // Shared Call-To-Action component using transparent alpha video
 const CallToAction = (props) => {
@@ -182,12 +257,16 @@ const CallToAction = (props) => {
             )}
           </div>
 
-          {/* Right Column: Transparent Floating Robot */}
-          <div className="lg:col-span-5 relative flex items-center justify-center">
+          {/* Right Column: Transparent Floating Robot Surrounded by Orbiting Agents */}
+          <div className="lg:col-span-5 relative flex flex-col items-center justify-center">
             <motion.div
               style={{ y: videoY }}
-              className="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-none aspect-[4/3] flex items-center justify-center"
+              className="relative w-full max-w-[340px] sm:max-w-[390px] lg:max-w-none aspect-[4/3] flex items-center justify-center"
             >
+              {/* 6 Orbiting Agents */}
+              <OrbitingAgents />
+
+              {/* Center Element_02-alpha Robot Video */}
               <video
                 autoPlay
                 loop
@@ -195,13 +274,17 @@ const CallToAction = (props) => {
                 playsInline
                 preload="auto"
                 aria-hidden="true"
-                className="w-full h-full object-contain pointer-events-none drop-shadow-[0_20px_35px_rgba(0,0,0,0.5)]"
+                className="relative z-10 w-[72%] h-[72%] object-contain pointer-events-none drop-shadow-[0_20px_35px_rgba(0,0,0,0.5)]"
               >
                 {ctaVideoSources.map((s) => (
                   <source key={s.src} src={s.src} type={s.type} />
                 ))}
               </video>
             </motion.div>
+
+            <span className="mt-2 text-[13px] text-mist/60">
+              Move your pointer — the ensemble follows the baton.
+            </span>
           </div>
         </div>
       </motion.div>

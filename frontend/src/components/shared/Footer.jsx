@@ -215,9 +215,9 @@ const Footer = () => {
 
       <div className="wrapper relative z-10 pt-16 pb-8">
         {/* --- Top Row: Brand & Live Status + Interactive Newsletter --- */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b border-white/[0.07] items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8 pb-12 border-b border-white/[0.07] items-start">
           {/* Left Column: Brand, Tagline, Telemetry Trigger (5 Cols) */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="space-y-4">
             <Link to="/" className="inline-block select-none group">
               <span className="font-bold text-ivory text-2xl group-hover:text-teal transition-colors">
                 {footerData.brand.nameStart}
@@ -291,156 +291,26 @@ const Footer = () => {
           </div>
 
           {/* Right Column: Interactive Bio Briefing Dispatch (7 Cols) */}
-          <div className="lg:col-span-7 rounded-2xl bg-gradient-to-r from-white/[0.03] via-white/[0.02] to-transparent border border-white/[0.08] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-5">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="flex items-center justify-center sm:justify-start gap-1.5 text-gold text-xs font-bold uppercase tracking-wider">
-                <Sparkles size={13} />
-                <span>Executive Bio-AI Dispatch</span>
-              </div>
-              <p className="text-xs text-mist/80 max-w-xs leading-relaxed">
-                Receive weekly biotech workflow teardowns, PubMed agent scans,
-                and FDA compliance blueprints.
-              </p>
-            </div>
-
-            {/* Newsletter Input */}
-            <form
-              onSubmit={handleNewsletterSubmit}
-              className="w-full sm:w-auto flex-1 max-w-sm relative"
-            >
-              <div className="relative flex items-center rounded-xl bg-[#090c21] border border-white/10 focus-within:border-teal/70 focus-within:shadow-[0_0_15px_rgba(46,196,182,0.15)] transition-all">
-                <input
-                  type="email"
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="scientist@biopharma.com"
-                  className="w-full bg-transparent py-2.5 pl-3.5 pr-10 text-xs text-ivory placeholder:text-mist/30 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-1.5 p-1.5 rounded-lg bg-teal text-midnight hover:bg-[#3de2d3] transition-colors cursor-pointer"
-                  aria-label="Subscribe"
-                >
-                  {newsletterSubmitted ? (
-                    <Check size={13} strokeWidth={2.5} />
-                  ) : (
-                    <ArrowRight size={13} />
-                  )}
-                </button>
-              </div>
-
-              {newsletterSubmitted && (
-                <motion.span
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="absolute left-0 top-full mt-1.5 text-[13.5px] text-teal font-semibold block"
-                >
-                  ✓ Subscribed to weekly intelligence dispatch.
-                </motion.span>
-              )}
-            </form>
-          </div>
-        </div>
-
-        {/* --- Interactive Live Diagnostics Modal / Drawer --- */}
-        <AnimatePresence>
-          {showDiagnostics && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden border-b border-white/[0.08]"
-            >
-              <div className="py-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs font-mono text-teal">
-                    <Terminal size={14} />
-                    <span className="font-bold">
-                      METIS OS TELEMETRY CONSOLE v2.4
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowDiagnostics(false)}
-                    className="text-xs text-mist/60 hover:text-white transition-colors cursor-pointer"
-                  >
-                    [ Close Console ✕ ]
-                  </button>
-                </div>
-
-                {/* 6 Agents Telemetry Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-                  {footerData.agentTelemetry.map((agent) => (
-                    <div
-                      key={agent.name}
-                      className="p-3 rounded-xl bg-[#090c21] border border-white/[0.08] font-mono text-[13.5px] space-y-1"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-ivory">
-                          {agent.name}
-                        </span>
-                        <span
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: agent.color }}
-                        />
-                      </div>
-                      <div className="text-[13px] text-mist/60">
-                        {agent.role}
-                      </div>
-                      <div
-                        className="text-[13px] font-semibold pt-1 border-t border-white/[0.05]"
-                        style={{ color: agent.color }}
+          <div className=" grid grid-cols-2 md:grid-cols-3 gap-8">
+            {footerData.navigationGroups.map((group) => (
+              <div key={group.title} className="space-y-4">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ivory">
+                  {group.title}
+                </h4>
+                <ul className="space-y-2.5">
+                  {group.links.map((link) => (
+                    <li key={link.label}>
+                      <FooterRollingLink
+                        href={link.href}
+                        external={link.external}
                       >
-                        {agent.latency}
-                      </div>
-                    </div>
+                        {link.label}
+                      </FooterRollingLink>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* --- Navigation Links Grid --- */}
-        <div className="py-12 border-b border-white/[0.06] grid grid-cols-2 md:grid-cols-4 gap-8">
-          {footerData.navigationGroups.map((group) => (
-            <div key={group.title} className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-ivory">
-                {group.title}
-              </h4>
-              <ul className="space-y-2.5">
-                {group.links.map((link) => (
-                  <li key={link.label}>
-                    <FooterRollingLink
-                      href={link.href}
-                      external={link.external}
-                    >
-                      {link.label}
-                    </FooterRollingLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          {/* 4th Column: Direct Walkthrough Action & Security Card */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-ivory">
-              Deployment
-            </h4>
-            <div className="space-y-3">
-              <Link
-                to="/book-walkthrough"
-                className="w-full py-2.5 px-4 rounded-xl bg-teal text-midnight font-bold text-xs shadow-[0_0_15px_rgba(46,196,182,0.35)] hover:bg-[#3de2d3] flex items-center justify-between transition-all group"
-              >
-                <span>Book a Walkthrough</span>
-                <ArrowRight
-                  size={14}
-                  className="group-hover:translate-x-0.5 transition-transform"
-                />
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
 
