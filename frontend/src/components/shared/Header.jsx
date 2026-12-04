@@ -2,7 +2,7 @@ import { useScroll, motion, AnimatePresence } from "motion/react";
 import React, { useEffect, useState } from "react";
 import { navItems } from "../../utils/navItems";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, User, UsersRound, X } from "lucide-react";
 
 const MotionLink = motion.create(Link);
 
@@ -11,7 +11,7 @@ const RollingLink = ({ href, children, isActive }) => {
     return (
       <Link
         to={href}
-        className="font-secondary relative inline-block py-1 text-[16.5px] font-semibold text-teal"
+        className="font-secondary relative inline-block py-1 text-[14.5px] font-semibold text-teal"
       >
         <span>{children}</span>
         {/* Active Underline Pill Indicator for Current Page Only */}
@@ -29,7 +29,7 @@ const RollingLink = ({ href, children, isActive }) => {
       to={href}
       initial="initial"
       whileHover="hover"
-      className="font-secondary relative inline-block py-1 text-[16.5px] font-semibold text-white/90 hover:text-white transition-colors duration-200"
+      className="font-secondary relative inline-block py-1 text-[14.5px] font-semibold text-white/90 hover:text-white transition-colors duration-200"
     >
       <div className="relative inline-flex overflow-hidden">
         {/* Default White Layer */}
@@ -147,28 +147,22 @@ const Header = () => {
           </div>
 
           {/* Desktop Right Actions */}
-          <div className="hidden lg:flex items-center gap-5 text-[16.5px]">
-            <a
-              href="https://metissuite.tigrid.in/login"
-              target="_blank"
-              rel="noreferrer"
-              className="text-mist hover:text-white transition-colors font-medium"
+          <div className="hidden lg:flex items-center gap-5 text-[14.5px]">
+            <Link
+              to={"https://metissuite.tigrid.in/login"}
+              className="flex items-center gap-2  rounded-full border border-teal/10 py-2 px-6 backdrop-blur-lg bg-teal/20"
             >
-              Sign In
-            </a>
-            <a
-              href="https://metissuite.tigrid.in/signup"
-              target="_blank"
-              rel="noreferrer"
-              className="text-mist hover:text-white transition-colors font-medium"
-            >
-              Sign Up
-            </a>
+              <span className="text-[16px]">Account</span>
+              <span>
+                <UsersRound size={15} strokeWidth={2} />
+              </span>
+            </Link>
+
             <Link
               to="/book-walkthrough"
               className="rounded-full flex gap-2 items-center py-2 px-6 bg-teal text-midnight font-bold shadow-[0_0_15px_rgba(46,196,182,0.4)] hover:shadow-[0_0_20px_rgba(46,196,182,0.6)] hover:bg-[#3de2d3] transition-all cursor-pointer"
             >
-              <span>Book a walkthrough</span>
+              <span>Book a demo</span>
               <ArrowRight size={16} strokeWidth={2} />
             </Link>
           </div>
