@@ -279,30 +279,22 @@ const Header = () => {
                 transition={{ delay: 0.35, duration: 0.4 }}
                 className="pt-6 border-t border-white/[0.08] space-y-3.5"
               >
-                <div className="flex items-center justify-between px-2 text-sm">
-                  <a
-                    href="https://app.metissuiteai.app/login"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-mist hover:text-white transition-colors font-medium"
+                <div className="">
+                  <Link
+                    to={"https://metissuite.tigrid.in/login"}
+                    className="flex items-center justify-center gap-2  rounded-full border border-teal/10 py-2 px-6 backdrop-blur-lg bg-teal/20 w-full"
                   >
-                    Sign In
-                  </a>
-                  <span className="text-white/20">•</span>
-                  <a
-                    href="https://app.metissuiteai.app/signup"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-mist hover:text-white transition-colors font-medium"
-                  >
-                    Sign Up
-                  </a>
+                    <span className="text-[16px]">Account</span>
+                    <span>
+                      <UsersRound size={15} strokeWidth={2} />
+                    </span>
+                  </Link>
                 </div>
 
                 <Link
                   to="/book-walkthrough"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 px-4 rounded-xl bg-teal text-midnight font-bold text-sm shadow-[0_0_15px_rgba(46,196,182,0.4)] hover:bg-[#3de2d3] flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3 px-4 rounded-full bg-teal text-midnight font-bold text-sm shadow-[0_0_15px_rgba(46,196,182,0.4)] hover:bg-[#3de2d3] flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <span>Book a walkthrough</span>
                   <ArrowRight size={15} strokeWidth={2.2} />
